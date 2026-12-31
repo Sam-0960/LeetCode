@@ -1,35 +1,36 @@
 class Solution {
 public:
-    int findPar(int node, vector<int>& parent){ 
-        if(node == parent[node]) return node;
-        return parent[node] = findPar(parent[node],parent);
-    }
-    bool unite(int x, int y ,vector<int>& parent, vector<int>& rank){
-        int a = findPar(x,parent) ; int b = findPar(y,parent);
-        if(a == b) return false;
-        if(rank[a] < rank[b]) parent[a] = b;
-        else if(rank[b] < rank[a]) parent[b] = a;
-        else{
-            parent[b] = a;
-            rank[a]++;
+    bool bfs(int node,vector<int>& vis,vector<vector<int>>& adj ){
+        vis[node] = 1;
+        queue<int> q;
+        q.push(node);
+        while(!q.empty()){
+            int nde = q.front();
+            q.pop();
+            for(auto child: adj[nde]){
+                if(!vis[child]){
+                    vis[child]++;
+                    q.push(child);
+                }
+            }
         }
         return true;
     }
     int findCircleNum(vector<vector<int>>& isConnected) {
+        int ans = 0;
         int n = isConnected.size();
-        vector<int>parent(n);
-        iota(parent.begin(),parent.end(),0);
-        vector<int> rank(n,0);
-        int comps = n;
-        for(int i = 0; i < n; i++){
-            for(int j = i + 1; j < n; j++){
-                if(isConnected[i][j]){
-                    if(unite(i,j,parent,rank))
-                        comps--;
-                }
+        vector<vector<int>> adj(n);
+        for(int i =0; i<n; i++){
+            for(int j = 0; j<n; j++){
+                if(isConnected[i][j]) adj[i].push_back(j);
             }
         }
-        
-        return comps;
+        vector<int> vis(n,0);
+        for(int i = 0 ; i<n ; i++){
+            if(!vis[i] && bfs(i,vis,adj)){
+                ans++;
+            }
+        }
+        return ans;
     }
 };
